@@ -1,0 +1,973 @@
+
+import { useState, useEffect } from 'react'
+import h2hLogo from './assets/h2h-logo.svg'
+import './App.css'
+
+const members = [
+  { name: 'Carmen', file: 'carmen.jpg' },
+  { name: 'Jiwoo', file: 'jiwoo.jpg' },
+  { name: 'Yuha', file: 'yuha.jpg' },
+  { name: 'Stella', file: 'stella.jpg' },
+  { name: 'Juun', file: 'juun.jpg' },
+  { name: 'A-na', file: 'ana.jpg' },
+  { name: 'Ian', file: 'ian.jpg' },
+  { name: 'Ye-on', file: 'yeon.jpg' },
+]
+
+const photos = Object.fromEntries(
+  Object.entries(import.meta.glob('./assets/members/*.jpg', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  })).map(([path, url]) => [path.split('/').pop(), url])
+)
+
+const sections = [
+  { name: 'Home', icon: '⌂', description: 'Your H2H home' },
+  { name: 'Wallpapers', icon: '▧', description: 'Member wallpapers' },
+  { name: 'YouTube', icon: '▷', description: 'Videos and Shorts' },
+  { name: 'Weverse', icon: '♡', description: 'Community updates' },
+  { name: 'Music', icon: '♫', description: 'Music and albums' },
+  { name: 'Members', icon: '✦', description: 'Meet the members' },
+  { name: 'Schedule', icon: '▦', description: 'Events and birthdays' },
+]
+
+function App() {
+  const [page, setPage] = useState('Home')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [member, setMember] = useState('All')
+  const [musicTab, setMusicTab] = useState('Discography')
+  const [expandedAlbum, setExpandedAlbum] = useState('')
+  const [weverseTab, setWeverseTab] = useState('Feed')
+
+  const weversePages = {
+    Feed: 'https://weverse.io/hearts2hearts/feed',
+    Media: 'https://weverse.io/hearts2hearts/media',
+    LIVE: 'https://weverse.io/hearts2hearts/live',
+  }
+
+  const [videos, setVideos] = useState([])
+  const [nextPageToken, setNextPageToken] = useState(null)
+  const [youtubeLoading, setYoutubeLoading] = useState(false)
+  const [youtubeError, setYoutubeError] = useState('')
+  const [youtubeTab, setYoutubeTab] = useState('Videos')
+  const [selectedVideo, setSelectedVideo] = useState(null)
+
+  async function loadVideos(pageToken = null) {
+    setYoutubeLoading(true)
+    setYoutubeError('')
+
+    try {
+      const url = new URL('/api/youtube/videos', window.location.origin)
+      if (pageToken) url.searchParams.set('pageToken', pageToken)
+
+      const response = await fetch(url)
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not load videos.')
+      }
+
+      setVideos(current => pageToken ? [...current, ...data.videos] : data.videos)
+      setNextPageToken(data.nextPageToken)
+    } catch (error) {
+      setYoutubeError(error.message)
+    } finally {
+      setYoutubeLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (page === 'YouTube') {
+      setVideos([])
+      setNextPageToken(null)
+      loadVideos()
+    }
+  }, [page])
+
+  const navigate = (name) => {
+    setPage(name)
+    setMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  return (
+    <div className="app-shell">
+      {menuOpen && (
+        <div className="overlay" onClick={() => setMenuOpen(false)}>
+          <aside className="drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-top">
+              <img
+                className="drawer-logo"
+                src={h2hLogo}
+                alt="Hearts2Hearts"
+              />
+              <button
+                className="close-button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close menu"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="drawer-subtitle">
+              Your Hearts2Hearts fan space.
+            </p>
+
+            <div className="drawer-label">EXPLORE</div>
+
+            <nav className="drawer-nav">
+              {sections.map((item) => (
+                <button
+                  key={item.name}
+                  className={page === item.name ? 'nav-item active' : 'nav-item'}
+                  onClick={() => navigate(item.name)}
+                >
+                  <span className="nav-icon">{item.icon}</span>
+
+                  <span className="nav-copy">
+                    <strong>{item.name}</strong>
+                    <small>{item.description}</small>
+                  </span>
+
+                  <span className="nav-arrow">›</span>
+                </button>
+              ))}
+            </nav>
+
+            <div className="drawer-footer">
+              HEARTS2HEARTS · S2U
+            </div>
+          </aside>
+        </div>
+      )}
+
+      <header className="topbar">
+        <button
+          className="menu-button"
+          aria-label="Open menu"
+          onClick={() => setMenuOpen(true)}
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <button
+          className="wordmark"
+          onClick={() => navigate('Home')}
+          aria-label="Hearts2Hearts home"
+        >
+          <img src={h2hLogo} alt="Hearts2Hearts" />
+        </button>
+
+        <button
+          className="profile-button"
+          aria-label="Members"
+          onClick={() => navigate('Members')}
+        >
+          ✦
+        </button>
+      </header>
+
+      <main className="main-content">
+        {page === 'Home' && (
+          <>
+            <section className="welcome-row">
+              <div>
+                <p className="eyebrow">THE OFFICIAL FAN SPACE</p>
+                <h1>
+                  Welcome, <span>S2U.</span>
+                </h1>
+                <p className="welcome-text">
+                  Everything Hearts2Hearts, all in one place.
+                </p>
+              </div>
+            </section>
+
+            <section className="hero-card">
+              <div className="hero-content">
+                <span className="hero-tag">HEARTS2HEARTS</span>
+
+                <h2>
+                  Eight members.
+                  <br />
+                  One universe.
+                </h2>
+
+                <p>Explore the world of Hearts2Hearts.</p>
+
+                <button
+                  className="hero-button"
+                  onClick={() => navigate('Members')}
+                >
+                  Discover the members <span>→</span>
+                </button>
+              </div>
+
+              <div className="hero-photo-grid">
+                {members.slice(0, 4).map((person) => (
+                  <img
+                    key={person.name}
+                    src={photos[person.file]}
+                    alt={person.name}
+                  />
+                ))}
+              </div>
+            </section>
+
+            <section className="section-block">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">EXPLORE</p>
+                  <h2>Your H2H hub</h2>
+                </div>
+              </div>
+
+              <div className="quick-grid">
+                {[
+                  ['YouTube', '▷', 'Videos & Shorts'],
+                  ['Wallpapers', '▧', 'Phone backgrounds'],
+                  ['Weverse', '♡', 'Community'],
+                  ['Schedule', '▦', 'Latest events'],
+                ].map(([name, icon, description]) => (
+                  <button
+                    className="quick-card"
+                    key={name}
+                    onClick={() => navigate(name)}
+                  >
+                    <span className="quick-icon">{icon}</span>
+                    <strong>{name}</strong>
+                    <small>{description}</small>
+                    <span className="quick-arrow">↗</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="section-block member-preview">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">GET TO KNOW THEM</p>
+                  <h2>Meet the members</h2>
+                </div>
+
+                <button
+                  className="text-link"
+                  onClick={() => navigate('Members')}
+                >
+                  View all →
+                </button>
+              </div>
+
+              <div className="member-row">
+                {members.map((person) => (
+                  <button
+                    className="member-chip"
+                    key={person.name}
+                    onClick={() => navigate('Members')}
+                  >
+                    <img
+                      className="member-avatar"
+                      src={photos[person.file]}
+                      alt={person.name}
+                    />
+                    <small>{person.name}</small>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {page !== 'Home' && (
+          <section className="page-section">
+            <p className="eyebrow">HEARTS2HEARTS · EXPLORE</p>
+            <h1>{page}</h1>
+
+            <p className="page-intro">
+              {page === 'Wallpapers' &&
+                'Find a new background featuring your favorite member.'}
+              {page === 'YouTube' &&
+                'Videos, performances, and Shorts.'}
+              {page === 'Weverse' &&
+                'Community updates and member posts.'}
+              {page === 'Music' &&
+                'Explore Hearts2Hearts music.'}
+              {page === 'Members' &&
+                'Get to know all eight members.'}
+              {page === 'Schedule' &&
+                'Events, birthdays, and announcements.'}
+            </p>
+
+            {page === 'Members' && (
+              <div className="member-list">
+                {members.map((person) => (
+                  <article className="member-card" key={person.name}>
+                    <img
+                      src={photos[person.file]}
+                      alt={person.name}
+                    />
+
+                    <div>
+                      <strong>{person.name}</strong>
+                      <small>HEARTS2HEARTS</small>
+                    </div>
+
+                    <span className="member-sparkle">↗</span>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {page === 'Weverse' && (
+              <div className="weverse-page">
+                <div className="weverse-hero">
+                  <div className="weverse-hero-content">
+                    <span className="weverse-eyebrow">OFFICIAL COMMUNITY</span>
+                    <h2>Hearts2Hearts</h2>
+                    <p>Stay connected with the members and their latest updates.</p>
+                    <a
+                      href="https://weverse.io/hearts2hearts/feed"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="weverse-primary-link"
+                    >
+                      Open Weverse ↗
+                    </a>
+                  </div>
+                  <img src={h2hLogo} alt="" />
+                </div>
+
+                <div className="weverse-section-heading">
+                  <h3>Explore community</h3>
+                  <p>Official Hearts2Hearts content</p>
+                </div>
+
+                <div className="weverse-links-grid">
+                  <a href="https://weverse.io/hearts2hearts/feed"
+                    target="_blank" rel="noreferrer"
+                    className="weverse-link-card">
+                    <span>♡</span>
+                    <div><strong>Feed</strong><small>Community posts and updates</small></div>
+                    <b>↗</b>
+                  </a>
+
+                  <a href="https://weverse.io/hearts2hearts/highlight"
+                    target="_blank" rel="noreferrer"
+                    className="weverse-link-card">
+                    <span>✦</span>
+                    <div><strong>Highlight</strong><small>Recent activity and popular content</small></div>
+                    <b>↗</b>
+                  </a>
+
+                  <a href="https://weverse.io/h2h/media"
+                    target="_blank" rel="noreferrer"
+                    className="weverse-link-card">
+                    <span>▷</span>
+                    <div><strong>Media</strong><small>Official photos and videos</small></div>
+                    <b>↗</b>
+                  </a>
+
+                  <a href="https://weverse.io/hearts2hearts/live"
+                    target="_blank" rel="noreferrer"
+                    className="weverse-link-card">
+                    <span>◉</span>
+                    <div><strong>LIVE</strong><small>Live broadcasts and past streams</small></div>
+                    <b>↗</b>
+                  </a>
+
+                  <a href="https://weverse.io/hearts2hearts/notice/24845"
+                    target="_blank" rel="noreferrer"
+                    className="weverse-link-card">
+                    <span>▤</span>
+                    <div><strong>Community guide</strong><small>Official notices and information</small></div>
+                    <b>↗</b>
+                  </a>
+                </div>
+
+                <div className="weverse-viewer-section">
+                  <div className="weverse-section-heading">
+                    <h3>Weverse inside the app</h3>
+                    <p>Browse official Hearts2Hearts pages.</p>
+                  </div>
+
+                  <div className="weverse-viewer-tabs">
+                    {Object.keys(weversePages).map((tab) => (
+                      <button
+                        key={tab}
+                        className={weverseTab === tab ? 'active' : ''}
+                        onClick={() => setWeverseTab(tab)}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="weverse-iframe-wrap">
+                    <iframe
+                      key={weverseTab}
+                      src={weversePages[weverseTab]}
+                      title={`Hearts2Hearts Weverse ${weverseTab}`}
+                      loading="lazy"
+                      allow="autoplay; encrypted-media; picture-in-picture"
+                    />
+                  </div>
+
+                  <a
+                    className="weverse-fallback-link"
+                    href={weversePages[weverseTab]}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Having trouble viewing? Open {weverseTab} on Weverse ↗
+                  </a>
+                </div>
+
+                <div className="weverse-section-heading">
+                  <h3>Explore members</h3>
+                  <p>Select a member to view their profile here.</p>
+                </div>
+
+                <div className="filter-row">
+                  {['All', ...members.map((m) => m.name)].map((name) => (
+                    <button
+                      key={name}
+                      className={member === name ? 'filter active-filter' : 'filter'}
+                      onClick={() => setMember(name)}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="weverse-member-preview">
+                  {member === 'All' ? (
+                    <>
+                      <div className="weverse-member-avatar-row">
+                        {members.map(person => (
+                          <button
+                            key={person.name}
+                            onClick={() => setMember(person.name)}
+                            title={person.name}
+                          >
+                            <img src={photos[person.file]} alt={person.name} />
+                          </button>
+                        ))}
+                      </div>
+                      <h3>All Hearts2Hearts members</h3>
+                      <p>Choose a member above to see their profile.</p>
+                    </>
+                  ) : (
+                    <>
+                      <img
+                        className="weverse-member-photo"
+                        src={photos[members.find(m => m.name === member)?.file]}
+                        alt={member}
+                      />
+                      <div>
+                        <span className="weverse-eyebrow">HEARTS2HEARTS</span>
+                        <h3>{member}</h3>
+                        <p>Visit the official community to see the latest member updates.</p>
+                        <a
+                          href="https://weverse.io/hearts2hearts/feed"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Open official feed ↗
+                        </a>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {page === 'Wallpapers' && (
+              <div className="empty-card">
+                <span>▧</span>
+                <h3>Wallpaper gallery</h3>
+                <p>Your member wallpapers will appear here.</p>
+              </div>
+            )}
+
+            {page === 'YouTube' && (
+              <div className="youtube-page">
+                <div className="youtube-heading">
+                  <div>
+                    <h2>Hearts2Hearts on YouTube</h2>
+                    <p>Official videos and Shorts</p>
+                  </div>
+                  <a
+                    href="https://www.youtube.com/@hearts2hearts.official"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Official channel ↗
+                  </a>
+                </div>
+
+                <div className="youtube-tabs">
+                  <button
+                    className={youtubeTab === 'Videos' ? 'active' : ''}
+                    onClick={() => {
+                      setYoutubeTab('Videos')
+                      setSelectedVideo(null)
+                    }}
+                  >
+                    Videos
+                  </button>
+                  <button
+                    className={youtubeTab === 'Shorts' ? 'active' : ''}
+                    onClick={() => {
+                      setYoutubeTab('Shorts')
+                      setSelectedVideo(null)
+                    }}
+                  >
+                    Shorts
+                  </button>
+                </div>
+
+                {selectedVideo && (
+                  <div className="youtube-player">
+                    <button
+                      className="youtube-back"
+                      onClick={() => setSelectedVideo(null)}
+                    >
+                      ← Back to {youtubeTab}
+                    </button>
+
+                    <div className="youtube-player-frame">
+                      <iframe
+                        src={`https://www.youtube-nocookie.com/embed/${selectedVideo.id}?autoplay=1&rel=0`}
+                        title={selectedVideo.snippet.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                      />
+                    </div>
+
+                    <h3>{selectedVideo.snippet.title}</h3>
+                    <a
+                      href={`https://www.youtube.com/watch?v=${selectedVideo.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open on YouTube ↗
+                    </a>
+                  </div>
+                )}
+
+                {youtubeError && (
+                  <div className="youtube-message">
+                    <p>{youtubeError}</p>
+                    <button onClick={() => loadVideos()}>Try again</button>
+                  </div>
+                )}
+
+                {!selectedVideo && (
+                  <>
+                    <div className="youtube-grid">
+                      {videos.filter(video => {
+                        const duration = video.contentDetails?.duration || ''
+                        const match = duration.match(
+                          /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/
+                        )
+                        const seconds = match
+                          ? Number(match[1] || 0) * 3600 +
+                            Number(match[2] || 0) * 60 +
+                            Number(match[3] || 0)
+                          : 0
+
+                        return youtubeTab === 'Shorts'
+                          ? seconds > 0 && seconds <= 180
+                          : seconds > 180
+                      }).map(video => {
+                        const id = video.id
+                        const snippet = video.snippet
+                        const stats = video.statistics || {}
+                        const duration = video.contentDetails?.duration || ''
+                        const match = duration.match(
+                          /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/
+                        )
+                        const seconds = match
+                          ? Number(match[1] || 0) * 3600 +
+                            Number(match[2] || 0) * 60 +
+                            Number(match[3] || 0)
+                          : 0
+
+                        const durationText = seconds
+                          ? [
+                              Math.floor(seconds / 3600),
+                              Math.floor((seconds % 3600) / 60),
+                              seconds % 60
+                            ].filter((value, index) => value > 0 || index === 2)
+                             .map(value => String(value).padStart(2, '0'))
+                             .join(':')
+                          : ''
+
+                        return (
+                          <article className="youtube-video" key={id}>
+                            <button
+                              className="youtube-thumbnail"
+                              onClick={() => setSelectedVideo(video)}
+                              aria-label={`Play ${snippet.title}`}
+                            >
+                              <img
+                                src={
+                                  snippet.thumbnails?.high?.url ||
+                                  snippet.thumbnails?.medium?.url ||
+                                  snippet.thumbnails?.default?.url
+                                }
+                                alt=""
+                                loading="lazy"
+                              />
+                              {durationText && <span>{durationText}</span>}
+                              <span className="youtube-play-icon">▶</span>
+                            </button>
+
+                            <div className="youtube-video-info">
+                              <h3>{snippet.title}</h3>
+                              <p>
+                                {new Date(snippet.publishedAt).toLocaleDateString(
+                                  undefined,
+                                  { year: 'numeric', month: 'short', day: 'numeric' }
+                                )}
+                              </p>
+                              <p>
+                                {stats.viewCount
+                                  ? `${Number(stats.viewCount).toLocaleString()} views`
+                                  : 'Views unavailable'}
+                              </p>
+                              <button
+                                className="youtube-watch"
+                                onClick={() => setSelectedVideo(video)}
+                              >
+                                ▶ Watch in app
+                              </button>
+                            </div>
+                          </article>
+                        )
+                      })}
+                    </div>
+
+                    {youtubeLoading && (
+                      <p className="youtube-status">Loading uploads...</p>
+                    )}
+
+                    {!youtubeLoading && !youtubeError &&
+                      videos.filter(video => {
+                        const match = (video.contentDetails?.duration || '')
+                          .match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)
+                        const seconds = match
+                          ? Number(match[1] || 0) * 3600 +
+                            Number(match[2] || 0) * 60 +
+                            Number(match[3] || 0)
+                          : 0
+                        return youtubeTab === 'Shorts'
+                          ? seconds > 0 && seconds <= 180
+                          : seconds > 180
+                      }).length === 0 && (
+                        <p className="youtube-status">
+                          No {youtubeTab.toLowerCase()} found in the loaded uploads.
+                        </p>
+                    )}
+
+                    {nextPageToken && !youtubeLoading && (
+                      <button
+                        className="youtube-load-more"
+                        onClick={() => loadVideos(nextPageToken)}
+                      >
+                        Load older uploads
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {page === 'Music' && (
+              <div className="music-page">
+                <div className="music-hero">
+                  <span className="music-eyebrow">HEARTS2HEARTS MUSIC</span>
+                  <h2>Every era, <br />one place.</h2>
+                  <p>Explore releases, comeback moments, and fan-made member mixes.</p>
+                </div>
+
+                <div className="music-tabs">
+                  {['Discography', 'Comebacks', 'Member Mixes'].map(tab => (
+                    <button
+                      key={tab}
+                      className={musicTab === tab ? 'active' : ''}
+                      onClick={() => setMusicTab(tab)}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+
+                {musicTab === 'Discography' && (
+                  <div className="music-section">
+                    <div className="music-section-title">
+                      <div>
+                        <h3>Discography</h3>
+                        <p>Official releases and tracklists</p>
+                      </div>
+                      <span>2025 — 2026</span>
+                    </div>
+
+                    {[
+                      {
+                        title: 'Next Chapter',
+                        type: 'Digital Single',
+                        date: 'October 16, 2026',
+                        tracks: ['Next Chapter'],
+                        color: 'cover-silver'
+                      },
+                      {
+                        title: 'ICONIC HEART (Korean Ver.)',
+                        type: 'Digital Single',
+                        date: 'October 5, 2026',
+                        tracks: ['ICONIC HEART (Korean Ver.)'],
+                        color: 'cover-violet'
+                      },
+                      {
+                        title: 'Moonride',
+                        type: 'Digital Single',
+                        date: 'September 9, 2026',
+                        tracks: ['Moonride'],
+                        color: 'cover-night'
+                      },
+                      {
+                        title: 'ICONIC HEART',
+                        type: '1st Japanese Single',
+                        date: 'August 2026',
+                        tracks: ['ICONIC HEART', 'Lemon Tang (Japanese Ver.)', 'RUDE! (Japanese Ver.)'],
+                        color: 'cover-red'
+                      },
+                      {
+                        title: 'Lemon Tang',
+                        type: '2nd Mini Album',
+                        date: 'June 22, 2026',
+                        tracks: ['Lemon Tang', '15-LOVE', 'Baby Steps', 'heart emoji (♡)', 'Secret Recipe', 'RUDE!'],
+                        color: 'cover-yellow'
+                      },
+                      {
+                        title: 'RUDE!',
+                        type: 'Digital Single',
+                        date: 'February 20, 2026',
+                        tracks: ['RUDE!'],
+                        color: 'cover-pink'
+                      },
+                      {
+                        title: 'FOCUS',
+                        type: '1st Mini Album',
+                        date: 'October 20, 2025',
+                        tracks: ['FOCUS', 'Pretty Please', 'Apple Pie', 'Flutter', 'Blue Moon'],
+                        color: 'cover-blue'
+                      },
+                      {
+                        title: 'Pretty Please',
+                        type: 'Digital Single',
+                        date: 'September 24, 2025',
+                        tracks: ['Pretty Please'],
+                        color: 'cover-peach'
+                      },
+                      {
+                        title: 'STYLE',
+                        type: 'Digital Single',
+                        date: 'June 18, 2025',
+                        tracks: ['STYLE'],
+                        color: 'cover-green'
+                      },
+                      {
+                        title: 'The Chase',
+                        type: 'Debut Single Album',
+                        date: 'February 24, 2025',
+                        tracks: ['The Chase', 'Butterflies'],
+                        color: 'cover-navy'
+                      }
+                    ].map((release) => (
+                      <article className="music-release" key={release.title}>
+                        <div className={`music-cover ${release.color}`}>
+                          <span>H2H</span>
+                          <strong>{release.title}</strong>
+                          <small>{release.type}</small>
+                        </div>
+                        <div className="music-release-info">
+                          <span className="music-release-type">{release.type}</span>
+                          <h4>{release.title}</h4>
+                          <p>{release.date}</p>
+                          <button
+                            className="music-track-toggle"
+                            onClick={() => setExpandedAlbum(
+                              expandedAlbum === release.title ? '' : release.title
+                            )}
+                          >
+                            {expandedAlbum === release.title ? 'Hide tracks' : `${release.tracks.length} track${release.tracks.length === 1 ? '' : 's'} · View tracklist`}
+                          </button>
+                          {expandedAlbum === release.title && (
+                            <ol className="music-tracklist">
+                              {release.tracks.map((track, index) => (
+                                <li key={track}>
+                                  <span>{String(index + 1).padStart(2, '0')}</span>
+                                  {track}
+                                </li>
+                              ))}
+                            </ol>
+                          )}
+                          <div className="music-actions">
+                            <a
+                              href={`https://open.spotify.com/search/${encodeURIComponent('Hearts2Hearts ' + release.title)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Spotify ↗
+                            </a>
+                            <a
+                              href={`https://www.youtube.com/results?search_query=${encodeURIComponent('Hearts2Hearts ' + release.title + ' official')}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              YouTube ↗
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+
+                {musicTab === 'Comebacks' && (
+                  <div className="music-section">
+                    <div className="music-section-title">
+                      <div>
+                        <h3>Comeback timeline</h3>
+                        <p>Release updates and music moments</p>
+                      </div>
+                    </div>
+
+                    <article className="comeback-card">
+                      <span className="comeback-label">LATEST RELEASE</span>
+                      <h3>Next Chapter</h3>
+                      <p>Digital single · October 16, 2026</p>
+                      <a href="https://www.youtube.com/results?search_query=Hearts2Hearts+Next+Chapter+MV"
+                        target="_blank" rel="noreferrer">Watch official videos ↗</a>
+                    </article>
+
+                    {[
+                      ['ICONIC HEART', 'October 2026', 'Japanese single and Korean version'],
+                      ['Moonride', 'September 2026', 'Special collaboration single'],
+                      ['Lemon Tang', 'June 2026', '2nd mini album'],
+                      ['RUDE!', 'February 2026', 'Digital single'],
+                      ['FOCUS', 'October 2025', '1st mini album'],
+                      ['The Chase', 'February 2025', 'Debut single album']
+                    ].map(([title, date, description]) => (
+                      <div className="comeback-row" key={title}>
+                        <span className="comeback-dot" />
+                        <div>
+                          <strong>{title}</strong>
+                          <p>{date} · {description}</p>
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="comeback-note">
+                      <strong>What's next?</strong>
+                      <p>SM Entertainment has indicated a new Hearts2Hearts mini album is planned for Q1 2027. No exact release date or title has been announced.</p>
+                      <a href="https://www.smentertainment.com/" target="_blank" rel="noreferrer">SM Entertainment ↗</a>
+                    </div>
+                  </div>
+                )}
+
+                {musicTab === 'Member Mixes' && (
+                  <div className="music-section">
+                    <div className="music-section-title">
+                      <div>
+                        <h3>Member Mixes</h3>
+                        <p>Fan-made collections inspired by each member</p>
+                      </div>
+                    </div>
+                    <p className="music-fan-note">
+                      These are unofficial fan-made mixes, not playlists selected or endorsed by the members.
+                    </p>
+                    <div className="member-mix-grid">
+                      {members.map((person, index) => (
+                        <a
+                          className="member-mix-card"
+                          key={person.name}
+                          href={`https://open.spotify.com/search/${encodeURIComponent('Hearts2Hearts ' + ['The Chase FOCUS', 'Pretty Please STYLE', 'Lemon Tang Baby Steps', 'Moonride Blue Moon', 'RUDE! Apple Pie', 'STYLE Butterflies', 'FOCUS heart emoji', 'Next Chapter Secret Recipe'][index])}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <img src={photos[person.file]} alt={person.name} />
+                          <div>
+                            <strong>{person.name}</strong>
+                            <span>Fan-made mix</span>
+                            <small>Explore on Spotify ↗</small>
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {page === 'Schedule' && (
+              <div className="empty-card">
+                <span>▦</span>
+                <h3>Coming up</h3>
+                <p>Events and announcements will be collected here.</p>
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className="bottom-bar">
+        <button
+          className={page === 'Home' ? 'bottom-item selected' : 'bottom-item'}
+          onClick={() => navigate('Home')}
+        >
+          <span>⌂</span>
+          <small>Home</small>
+        </button>
+
+        <button
+          className={page === 'YouTube' ? 'bottom-item selected' : 'bottom-item'}
+          onClick={() => navigate('YouTube')}
+        >
+          <span>▷</span>
+          <small>Videos</small>
+        </button>
+
+        <button
+          className="bottom-center"
+          onClick={() => navigate('Members')}
+        >
+          ✦
+        </button>
+
+        <button
+          className={page === 'Music' ? 'bottom-item selected' : 'bottom-item'}
+          onClick={() => navigate('Music')}
+        >
+          <span>♫</span>
+          <small>Music</small>
+        </button>
+
+        <button
+          className={page === 'Schedule' ? 'bottom-item selected' : 'bottom-item'}
+          onClick={() => navigate('Schedule')}
+        >
+          <span>▦</span>
+          <small>Schedule</small>
+        </button>
+      </footer>
+    </div>
+  )
+}
+
+export default App

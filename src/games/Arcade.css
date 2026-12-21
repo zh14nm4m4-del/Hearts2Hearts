@@ -1,0 +1,400 @@
+.arcade{display:grid;gap:24px;margin-top:22px}
+.arcade-profile{position:relative;display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:23px;border:1px solid var(--border);border-radius:20px;background:var(--surface);overflow:hidden}
+.arcade-kicker{font-size:10px;font-weight:850;letter-spacing:.16em;color:var(--accent-text)}
+.arcade-profile h2,.arcade-heading h2{margin:7px 0;font-size:clamp(21px,4vw,29px);letter-spacing:-.04em}
+.arcade-profile p,.arcade-selected p{margin:0;color:var(--muted);font-size:13px}
+.arcade-level-mark{align-self:center;font-size:19px;font-weight:900;letter-spacing:-.06em}
+.arcade-xp-track{grid-column:1/-1;height:7px;border-radius:20px;background:var(--accent-soft);overflow:hidden}
+.arcade-xp-track div{height:100%;border-radius:20px;background:var(--accent);transition:width .3s}
+.arcade-profile>small{grid-column:1/-1;color:var(--muted);font-size:11px}
+.arcade-heading{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.arcade-heading h2{margin-bottom:0}
+.arcade-game-count{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+.arcade-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.arcade-game-card{position:relative;display:flex;min-height:245px;flex-direction:column;justify-content:space-between;overflow:hidden;padding:17px;text-align:left;color:white;border:1px solid #ffffff25;border-radius:20px;cursor:pointer;transition:transform .2s,border-color .2s}
+.arcade-game-card:active{transform:scale(.98)}
+.arcade-game-card.active{border-color:var(--accent);outline:2px solid var(--accent)}
+.arcade-card-top{display:flex;justify-content:space-between;font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.8}
+.arcade-game-symbol{align-self:center;font-size:clamp(48px,9vw,76px);font-weight:300;line-height:1;text-shadow:0 5px 30px #0004}
+.arcade-card-bottom h3{margin:0;font-size:clamp(17px,3vw,23px);font-weight:950;letter-spacing:-.04em}
+.arcade-card-bottom p{margin:5px 0 13px;font-size:11px;opacity:.8}
+.arcade-status{display:inline-block;padding:5px 8px;border:1px solid #ffffff55;border-radius:20px;font-size:8px;font-weight:850;letter-spacing:.1em}
+.heartbeat{background:radial-gradient(circle at 75% 25%,#ff9b9b 0,#a72f5b 38%,#35152f 100%)}
+.starshift{background:radial-gradient(circle at 70% 20%,#8cdbd4 0,#246e83 42%,#122b4b 100%)}
+.dreamrun{background:radial-gradient(circle at 50% 15%,#f6d9a2 0,#b47cba 45%,#413b78 100%)}
+.signal{background:radial-gradient(circle at 70% 25%,#8c9b75 0,#354b45 42%,#172b31 100%)}
+.arcade-selected{padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.arcade-selected h2{margin:8px 0}
+.arcade-selected button{margin-top:15px;padding:10px 15px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:750}
+.arcade-footer{padding:16px 0;border-top:1px solid var(--border)}
+.arcade-footer span{font-size:9px;font-weight:850;letter-spacing:.15em;color:var(--accent-text)}
+.arcade-footer p{margin:5px 0;color:var(--muted);font-size:11px}
+@media(max-width:520px){.arcade-game-grid{gap:9px}.arcade-game-card{min-height:215px;padding:13px}.arcade-card-bottom p{font-size:10px}}
+
+.starshift{display:grid;gap:18px;padding:clamp(16px,4vw,28px);border:1px solid #80d8d255;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#285d70 0%,#142b43 48%,#101a30 100%);color:#f1ffff;overflow:hidden}
+.starshift-top{display:flex;justify-content:space-between;gap:10px;font-size:9px;font-weight:850;letter-spacing:.14em;color:#9ce9df}
+.starshift-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.starshift-label{font-size:9px;font-weight:850;letter-spacing:.15em;color:#9ce9df}
+.starshift-title h2{margin:6px 0;font-size:clamp(24px,5vw,36px);letter-spacing:-.05em}
+.starshift-title p:last-child{margin:0;color:#b9d4df;font-size:12px}
+.starshift-emblem{font-size:clamp(42px,9vw,68px);color:#b4fff0;text-shadow:0 0 28px #74e8df88}
+.starshift-difficulties{display:flex;gap:8px}
+.starshift-difficulties button{flex:1;padding:10px;border:1px solid #ffffff35;border-radius:10px;background:#ffffff0b;color:#d8eeee;font-size:12px;font-weight:750}
+.starshift-difficulties button.chosen{background:#a0f1df;color:#102e3b;border-color:#a0f1df}
+.starshift-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.starshift-stats div{display:grid;gap:4px;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0a}
+.starshift-stats small{font-size:8px;letter-spacing:.12em;color:#a8cbd1}
+.starshift-stats strong{font-size:20px}
+.starshift-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(100%,390px);margin:auto;padding:12px;border:1px solid #a0f1df30;border-radius:18px;background:#09172988}
+.starshift-cell{aspect-ratio:1;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08;color:#8ca9b9;font-size:clamp(20px,5vw,32px);cursor:pointer;transition:background .15s,transform .15s}
+.starshift-cell.lit{border-color:#b5fff0;background:radial-gradient(circle,#d8fff5 0%,#70e1d5 38%,#287c91 100%);color:#12334b;text-shadow:0 0 12px white;box-shadow:0 0 18px #71e8dc55}
+.starshift-cell:active{transform:scale(.91)}
+.starshift-win{padding:18px;border:1px solid #a0f1df66;border-radius:15px;background:#a0f1df12;text-align:center}
+.starshift-win span{font-size:9px;font-weight:850;letter-spacing:.13em;color:#a0f1df}
+.starshift-win h3{margin:8px 0;font-size:23px}
+.starshift-win p{font-size:12px;color:#c1e2e4}
+.starshift-win button{padding:11px 18px;border:0;border-radius:10px;background:#a0f1df;color:#102e3b;font-weight:850}
+.starshift-help{font-size:12px;line-height:1.6;color:#c1dce4;text-align:center}
+.starshift-record{display:flex;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px solid #ffffff25;font-size:10px}
+.starshift-record span{color:#a0d8d9;font-weight:800;letter-spacing:.08em}
+.starshift-record strong{text-align:right}
+@media(max-width:420px){.starshift-board{gap:5px;padding:8px}.starshift-cell{border-radius:8px}.starshift-record{flex-direction:column}.starshift-record strong{text-align:left}}
+
+.dreamrun-game {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.dreamrun-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.dreamrun-header span,
+.dreamrun-record span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  opacity: .65;
+}
+
+.dreamrun-header h2 {
+  margin: 5px 0;
+  letter-spacing: 3px;
+}
+
+.dreamrun-header p {
+  margin: 0;
+  opacity: .7;
+  font-size: 13px;
+}
+
+.dreamrun-record {
+  text-align: right;
+}
+
+.dreamrun-record strong {
+  display: block;
+  font-size: 24px;
+}
+
+.dreamrun-screen {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #11172e;
+  touch-action: none;
+}
+
+.dreamrun-screen canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dreamrun-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+  background: rgba(8, 13, 34, .72);
+  color: white;
+}
+
+.dreamrun-overlay h3 {
+  letter-spacing: 2px;
+}
+
+.dreamrun-overlay button,
+.dreamrun-controls button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: #d9c7ff;
+  color: #17152d;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dreamrun-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dreamrun-controls button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.dreamrun-help {
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: .7;
+  text-align: center;
+}
+
+
+.heartbeat-game{color:#f4f2ff;background:#111326;border:1px solid #343653;border-radius:20px;padding:20px;overflow:hidden}
+.heartbeat-header,.heartbeat-stats{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.heartbeat-header small,.heartbeat-score small{color:#aaa9c9;font-size:11px;letter-spacing:2px}
+.heartbeat-header h2{font-size:28px;margin:5px 0;letter-spacing:3px}
+.heartbeat-header p{color:#aaa9c9;font-size:13px}
+.heartbeat-score{text-align:right}.heartbeat-score strong{display:block;font-size:23px}
+.heartbeat-start{text-align:center;padding:35px 10px}
+.heartbeat-difficulties{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0}
+.heartbeat-game button{color:inherit;background:#272943;border:1px solid #444766;border-radius:10px;padding:11px 15px;cursor:pointer}
+.heartbeat-game button.selected,.heartbeat-start-button,.heartbeat-results button:first-of-type{background:#7566c9;border-color:#a99aff}
+.heartbeat-start-button{display:block;margin:20px auto;font-weight:800}
+.heartbeat-start small{color:#aaa9c9}
+.heartbeat-stats{margin:18px 0;color:#aaa9c9;font-size:12px}
+.heartbeat-stats b{color:white;margin-left:5px}
+.heartbeat-board{position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:390px;overflow:hidden;background:#090b18;border:1px solid #353653;border-radius:14px}
+.heartbeat-lane{position:relative;min-width:0;border-radius:0!important;border:0!important;border-right:1px solid #292b43!important;background:#15172a!important;overflow:hidden;touch-action:manipulation}
+.heartbeat-lane:nth-child(even){background:#191b30!important}
+.heartbeat-note{position:absolute;left:13%;width:74%;height:18px;border-radius:7px;background:#b6a5ff;box-shadow:0 0 15px #8873ff99;pointer-events:none}
+.heartbeat-hitline{position:absolute;top:82%;left:0;width:100%;height:3px;background:white;box-shadow:0 0 12px white}
+.heartbeat-key{position:absolute;top:88%;left:0;width:100%;color:white;font-size:17px;font-weight:800}
+.heartbeat-judgement{position:absolute;top:68%;width:100%;text-align:center;font-size:19px;font-weight:900;pointer-events:none;text-shadow:0 2px 8px #000}
+.heartbeat-results{text-align:center;padding:25px 10px}
+.heartbeat-results strong{display:block;font-size:36px;margin:12px}
+.heartbeat-results p{color:#c4c1df;font-size:13px}
+.heartbeat-results button{margin:8px 4px}
+@media(max-width:500px){.heartbeat-game{padding:13px}.heartbeat-board{height:340px}}
+
+
+/* DREAM RUN refresh */
+.dream-run-game{overflow:hidden;border-radius:20px}
+.dream-run-stage{position:relative;width:100%;height:clamp(360px,65vw,560px);overflow:hidden;border-radius:16px;background:#101b36}
+.dream-run-canvas{display:block;width:100%;height:100%;touch-action:none}
+.dream-run-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(8,13,31,.58);color:white;backdrop-filter:blur(3px)}
+.dream-run-overlay h3{font-size:clamp(22px,5vw,34px);letter-spacing:3px;margin:0 0 12px}
+.dream-run-overlay p{font-size:13px;color:#d7e2ff}
+.dream-run-overlay strong{font-size:42px;margin:8px}
+.dream-run-overlay button,.dream-run-controls button{border:1px solid #a7caff;background:#5069a5;color:white;border-radius:12px;padding:12px 22px;font-weight:800;cursor:pointer}
+.dream-run-info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;color:#aebbd8;font-size:12px}
+.dream-run-info b{color:inherit}
+.dream-run-controls{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.dream-run-controls>div{display:flex;gap:8px}
+.dream-run-controls button{padding:12px 16px;min-width:48px}
+
+/* DREAM RUN — fantasy runner visual redesign */
+.dream-run-game {
+  width: 100%;
+  color: #f8f1ef;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #17243b, #292b45 58%, #4c354c);
+  border: 1px solid rgba(255,220,224,.16);
+  box-shadow: 0 22px 65px rgba(13,18,36,.24);
+}
+.dream-run-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 22px 12px;
+}
+.dream-run-topbar span,.dream-run-best small,.dream-run-hud small {
+  display:block; color:#c6b9ca; font-size:9px; letter-spacing:2px;
+}
+.dream-run-topbar h2 {
+  margin:5px 0 0; font-size:clamp(22px,4vw,31px);
+  letter-spacing:3px; color:#fff0ed;
+}
+.dream-run-best { text-align:right; }
+.dream-run-best strong { display:block; margin-top:4px; font-size:20px; color:#ffe1bd; }
+.dream-run-hud {
+  display:flex; justify-content:space-around; gap:12px;
+  padding:12px 18px; margin:0 18px 12px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:14px; background:rgba(255,255,255,.055);
+}
+.dream-run-hud strong { display:block; margin-top:4px; font-size:18px; color:#fff4ed; }
+.dream-run-screen {
+  position:relative; margin:0 12px; overflow:hidden;
+  border-radius:16px; background:#25334e;
+  touch-action:none; isolation:isolate;
+}
+.dream-run-screen canvas { display:block; width:100%; height:auto; aspect-ratio:900/560; }
+.dream-run-overlay {
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center;
+  padding:20px; background:linear-gradient(90deg,rgba(16,23,43,.78),rgba(16,23,43,.38),rgba(16,23,43,.78));
+}
+.dream-run-kicker { font-size:9px; letter-spacing:3px; color:#f3c9c2; }
+.dream-run-overlay h3 {
+  margin:12px 0 5px; color:#fff5ef; font-size:clamp(23px,5vw,38px);
+  letter-spacing:2px; text-shadow:0 4px 20px rgba(0,0,0,.35);
+}
+.dream-run-overlay p { max-width:340px; color:#e2d8e0; font-size:12px; line-height:1.6; }
+.dream-run-overlay button {
+  margin-top:13px; padding:12px 23px; border:0; border-radius:999px;
+  color:#392b42; background:linear-gradient(110deg,#ffe1c5,#f4b8ca);
+  font-weight:800; letter-spacing:1.5px; cursor:pointer;
+  box-shadow:0 7px 28px rgba(248,174,193,.25);
+}
+.dream-run-overlay button span { margin-left:12px; }
+.dream-run-live-label {
+  position:absolute; top:12px; left:14px; color:#fff0df;
+  font-size:10px; letter-spacing:2px; text-shadow:0 2px 8px #18213a;
+}
+.dream-run-controls {
+  display:flex; justify-content:center; gap:10px; padding:14px 12px 4px;
+}
+.dream-run-controls button {
+  min-width:54px; min-height:43px; padding:0 15px;
+  border:1px solid rgba(255,255,255,.16); border-radius:12px;
+  color:#f8e9eb; background:rgba(255,255,255,.08);
+  font-weight:800; cursor:pointer; touch-action:manipulation;
+}
+.dream-run-controls .dream-run-jump {
+  color:#382c46; border:0; background:linear-gradient(120deg,#ffe0c6,#f0b3ce);
+}
+.dream-run-hint {
+  margin:8px 0 16px; text-align:center; color:#bcb2c5;
+  font-size:9px; letter-spacing:1.7px;
+}
+@media (max-width:560px) {
+  .dream-run-topbar { padding:15px 14px 10px; }
+  .dream-run-hud { margin:0 10px 10px; padding:9px; }
+  .dream-run-screen { margin:0 7px; }
+  .dream-run-controls { gap:6px; }
+  .dream-run-controls button { min-width:48px; min-height:42px; padding:0 11px; }
+}
+
+/* DREAM RUN true 3D renderer */
+.dream-run-3d-screen {
+  height: clamp(300px, 54vw, 540px);
+  min-height: 300px;
+  background: #263b5d;
+  overflow: hidden;
+}
+.dream-run-three-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dream-run-three-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dream-run-3d-screen .dream-run-overlay {
+  z-index: 2;
+}
+
+/* DREAM RUN character selection */
+.dream-run-member-picker {
+  width: min(100%, 570px);
+  margin: 14px auto 16px;
+  text-align: left;
+}
+.dream-run-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+  color: #fff0e9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.dream-run-picker-heading small {
+  color: #ffd6c5;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.dream-run-member-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.dream-run-member-option {
+  position: relative;
+  min-width: 0;
+  padding: 4px 4px 7px;
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 12px;
+  background: rgba(20,30,50,0.68);
+  color: white;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.dream-run-member-option:hover {
+  transform: translateY(-2px);
+  background: rgba(255,255,255,0.16);
+}
+.dream-run-member-option.selected {
+  border: 2px solid #ffd8b5;
+  padding: 3px 3px 6px;
+  background: rgba(255,220,195,0.2);
+  box-shadow: 0 0 16px rgba(255,210,180,0.24);
+}
+.dream-run-member-option img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center 28%;
+  border-radius: 8px;
+}
+.dream-run-member-option span {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+.dream-run-member-option i {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #ffe0c2;
+  color: #39405b;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+}
+@media (max-width: 430px) {
+  .dream-run-member-grid { gap: 5px; }
+  .dream-run-member-option { border-radius: 9px; }
+  .dream-run-member-option span { font-size: 10px; }
+}

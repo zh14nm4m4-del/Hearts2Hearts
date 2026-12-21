@@ -1,0 +1,25 @@
+name: Weekly H2H awards review
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  create-review-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create weekly awards research reminder
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          existing=$(gh issue list --repo "$GH_REPO" --state open --search '"Weekly H2H awards review" in:title' --json number --jq '.[0].number // empty')
+          if [ -z "$existing" ]; then
+            gh issue create --repo "$GH_REPO" \
+              --title "Weekly H2H awards review" \
+              --body "Please check official ceremony winner archives and trusted news sources for newly confirmed Hearts2Hearts award WINS.\n\n- [ ] Check official award ceremony winner pages.\n- [ ] Confirm the group won (do not add nominations as wins).\n- [ ] Record ceremony, year, exact category, and source URL.\n- [ ] Update the Awards list in the app only after verification.\n\nThis reminder does not automatically publish award claims; a human should verify every entry."
+          fi
